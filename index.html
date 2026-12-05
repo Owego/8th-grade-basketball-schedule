@@ -1,9 +1,9 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>8th Grade Owego Modified Basketball</title>
+
 <style>
 * { box-sizing:border-box; }
 
@@ -119,6 +119,29 @@ td input:focus, td select:focus {
   background:white !important;
 }
 
+.locationCell {
+  min-width:190px;
+}
+
+.locationDisplay {
+  width:100%;
+  min-width:0 !important;
+  cursor:pointer;
+  color:#2368a0 !important;
+  font-weight:bold;
+  text-decoration:underline;
+  text-decoration-style:dotted;
+  text-underline-offset:3px;
+  background:#edf5ff !important;
+  border:1px solid #d5e5f5 !important;
+  border-radius:4px;
+  padding:9px 5px !important;
+}
+
+.locationDisplay:active {
+  background:#d6eaff !important;
+}
+
 .notesCell { min-width:140px; }
 
 .noteInput {
@@ -145,6 +168,15 @@ td input:focus, td select:focus {
   color:#278050;
   font-size:11px;
   margin-top:10px;
+}
+
+.mapHint {
+  text-align:center;
+  font-size:11px;
+  color:#4389d0;
+  margin-top:-2px;
+  margin-bottom:10px;
+  font-weight:bold;
 }
 
 /* Score popup */
@@ -215,12 +247,15 @@ td input:focus, td select:focus {
 }
 </style>
 </head>
+
 <body>
 
 <header>
   <h2>8th Grade Owego Modified Basketball</h2>
   <div class="sub">2026–2027 Season</div>
 </header>
+
+<div class="mapHint">Tap any location below to open it in Google Maps!</div>
 
 <div class="stats">
   <div class="stat">GAMES<strong id="total">12</strong></div>
@@ -275,19 +310,20 @@ td input:focus, td select:focus {
 </div>
 
 <script>
+
 const initial = [
-["Dec 10, 2026","VS Windsor (Black)","5:30 PM","OAMS","","",""],
-["Dec 14, 2026","@ Norwich (White)","6:30 PM","NMS","","",""],
-["Dec 17, 2026","@ Chenango Valley (Grey)","6:30 PM","CVMS","","",""],
-["Dec 21, 2026","VS Oneonta (Blue)","6:30 PM","OAMS","","",""],
-["Jan 4, 2027","VS Chenango Forks (Blue)","6:30 PM","OAMS","","",""],
-["Jan 7, 2027","@ Binghamton (West Blue)","6:30 PM","West Middle School","","",""],
-["Jan 11, 2027","@ Susquehanna Valley","5:30 PM","Unknown","","",""],
-["Jan 14, 2027","VS Norwich (White)","6:30 PM","OAMS","","",""],
-["Jan 21, 2027","VS Chenango Valley (Grey)","6:30 PM","OAMS","","",""],
-["Jan 25, 2027","@ Oneonta (Blue)","6:30 PM","Oneonta MS","","",""],
-["Jan 28, 2027","@ Chenango Forks (Blue)","6:30 PM","CF Elementary","","",""],
-["Feb 4, 2027","VS Johnson City (Maroon)","6:30 PM","OAMS","","",""]
+["Dec 10, 2026","VS Windsor (Black)","5:30 PM","Owego Apalachin Middle School, 3 Sheldon Guile Blvd, Owego, NY 13827","","",""],
+["Dec 14, 2026","@ Norwich (White)","6:30 PM","Norwich Middle School, 89 Midland Drive, Norwich, NY 13815","","",""],
+["Dec 17, 2026","@ Chenango Valley (Grey)","6:30 PM","Chenango Valley Middle School, 221 Chenango Bridge Road, Binghamton, NY 13901","","",""],
+["Dec 21, 2026","VS Oneonta (Blue)","6:30 PM","Oneonta Middle School, 130 East Street, Oneonta, NY 13820","","",""],
+["Jan 4, 2027","VS Chenango Forks (Blue)","6:30 PM","Chenango Forks Elementary School, 6 Patch Road, Binghamton, NY 13901","","",""],
+["Jan 7, 2027","@ Binghamton (West Blue)","6:30 PM","West Middle School, West Middle Avenue, Binghamton, NY 13905","","",""],
+["Jan 11, 2027","@ Susquehanna Valley","5:30 PM","Richard T. Stank Middle School, 1040 Conklin Road, Conklin, NY 13748","","",""],
+["Jan 14, 2027","VS Norwich (White)","6:30 PM","Norwich Middle School, 89 Midland Drive, Norwich, NY 13815","","",""],
+["Jan 21, 2027","VS Chenango Valley (Grey)","6:30 PM","Chenango Valley Middle School, 221 Chenango Bridge Road, Binghamton, NY 13901","","",""],
+["Jan 25, 2027","@ Oneonta (Blue)","6:30 PM","Oneonta Middle School, 130 East Street, Oneonta, NY 13820","","",""],
+["Jan 28, 2027","@ Chenango Forks (Blue)","6:30 PM","Chenango Forks Elementary School, 6 Patch Road, Binghamton, NY 13901","","",""],
+["Feb 4, 2027","VS Johnson City (Maroon)","6:30 PM","Owego Apalachin Middle School, 3 Sheldon Guile Blvd, Owego, NY 13827","","",""]
 ];
 
 let games;
@@ -311,10 +347,13 @@ try {
     return updated;
   });
 
-  // Keep the updated location for game 11.
-  if (games.length >= 11) {
-    games[10][3] = "CF Elementary";
-  }
+  // Update the saved locations to the full school addresses.
+  // Preserve scores, W/L results, and notes.
+  games.forEach((g,i) => {
+    if (initial[i]) {
+      g[3] = initial[i][3];
+    }
+  });
 
   localStorage.setItem("owegoBasketball",JSON.stringify(games));
 
@@ -325,6 +364,8 @@ try {
 let dirty = false;
 let activeGame = null;
 let winningScore = "";
+
+/* SAVE */
 
 function save() {
   dirty = true;
@@ -346,13 +387,29 @@ function autoSave() {
 setInterval(autoSave,1000);
 window.addEventListener("pagehide",autoSave);
 
+/* GOOGLE MAPS */
+
+function openGoogleMaps(location) {
+  const url =
+    "https://www.google.com/maps/search/?api=1&query=" +
+    encodeURIComponent(location);
+
+  window.open(url, "_blank");
+}
+
+/* STATS */
+
 function stats() {
   document.getElementById("total").textContent=games.length;
+
   document.getElementById("wins").textContent=
     games.filter(g=>g[5]==="W").length;
+
   document.getElementById("losses").textContent=
     games.filter(g=>g[5]==="L").length;
 }
+
+/* NOTES */
 
 function fitNote(input) {
   let size = 13;
@@ -364,7 +421,8 @@ function fitNote(input) {
   }
 }
 
-/* Score entry */
+/* SCORE ENTRY */
+
 function openScore(index) {
   activeGame = index;
   winningScore = "";
@@ -416,8 +474,7 @@ function submitScore() {
 
   games[activeGame][4] = winningScore + "-" + losingScore;
 
-  // W/L is now manual and is not changed by score entry.
-
+  // W/L is manually controlled.
   document.getElementById("scoreModal").style.display = "none";
 
   save();
@@ -430,7 +487,8 @@ function cancelScore() {
   winningScore = "";
 }
 
-/* Spreadsheet */
+/* SPREADSHEET */
+
 function render() {
  const body=document.getElementById("body");
  body.innerHTML="";
@@ -447,15 +505,36 @@ function render() {
      let td=document.createElement("td");
      let el;
 
-     if(j===4) {
+     /* LOCATION - CLICK TO OPEN GOOGLE MAPS */
+
+     if(j===3) {
+       td.className="locationCell";
+
+       el=document.createElement("input");
+       el.value=value;
+       el.readOnly=true;
+       el.className="locationDisplay";
+       el.title="Tap to open this location in Google Maps";
+
+       el.addEventListener("click",()=>{
+         openGoogleMaps(games[i][3]);
+       });
+
+     /* SCORE */
+
+     } else if(j===4) {
        td.className="scoreCell";
+
        el=document.createElement("input");
        el.readOnly=true;
        el.className="scoreDisplay";
        el.value=value;
        el.placeholder="Enter";
        el.title="Tap to enter score";
+
        el.addEventListener("click",()=>openScore(i));
+
+     /* WIN / LOSS */
 
      } else if(j===5) {
        el=document.createElement("select");
@@ -475,6 +554,8 @@ function render() {
          stats();
          save();
        });
+
+     /* DATE, OPPONENT, TIME, NOTES */
 
      } else {
        el=document.createElement("input");
@@ -512,6 +593,7 @@ function render() {
 }
 
 render();
+
 </script>
 </body>
 </html>
