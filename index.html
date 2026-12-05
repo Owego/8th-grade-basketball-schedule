@@ -1,0 +1,517 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>8th Grade Owego Modified Basketball</title>
+<style>
+* { box-sizing:border-box; }
+
+body {
+  margin:0;
+  padding:12px;
+  background:#f1f3f6;
+  color:#1d2938;
+  font-family:Arial,sans-serif;
+}
+
+header {
+  text-align:center;
+  background:#203c5b;
+  color:white;
+  padding:17px 8px;
+  border-radius:8px;
+  margin-bottom:12px;
+}
+
+h2 { margin:0; font-size:20px; }
+.sub { font-size:12px; margin-top:6px; color:#dce7f3; }
+
+.stats {
+  display:flex;
+  gap:7px;
+  margin-bottom:12px;
+}
+
+.stat {
+  flex:1;
+  text-align:center;
+  padding:9px 3px;
+  background:white;
+  border:1px solid #dce2e9;
+  border-radius:7px;
+  font-size:11px;
+}
+
+.stat strong {
+  display:block;
+  font-size:20px;
+  margin-top:3px;
+}
+
+.sheet {
+  overflow-x:auto;
+  background:white;
+  border-radius:7px;
+  border:1px solid #dce2e9;
+}
+
+table {
+  border-collapse:collapse;
+  width:100%;
+  min-width:950px;
+  font-size:12px;
+}
+
+th {
+  background:#294c70;
+  color:white;
+  padding:11px 7px;
+  text-align:left;
+  white-space:nowrap;
+}
+
+td {
+  border:1px solid #e2e7ed;
+  padding:4px;
+}
+
+tr:nth-child(even) { background:#f5f8fb; }
+
+td input, td select {
+  width:100%;
+  min-width:55px;
+  border:1px solid transparent;
+  background:transparent;
+  padding:8px 4px;
+  font-size:12px;
+  color:#1d2938;
+}
+
+td input:focus, td select:focus {
+  outline:1px solid #4389d0;
+  background:#eaf3ff;
+}
+
+.number {
+  text-align:center;
+  font-weight:bold;
+}
+
+.win { color:#16844b; font-weight:bold; }
+.loss { color:#c03939; font-weight:bold; }
+
+.scoreCell {
+  width:76px;
+  min-width:76px;
+}
+
+.scoreDisplay {
+  width:100%;
+  min-width:0 !important;
+  text-align:center;
+  font-weight:bold;
+  font-size:12px !important;
+  padding:7px 1px !important;
+  cursor:pointer;
+  border:1px solid #dce2e9 !important;
+  border-radius:4px;
+  background:white !important;
+}
+
+.notesCell { min-width:140px; }
+
+.noteInput {
+  width:100%;
+  min-width:0;
+  text-align:center;
+  font-weight:bold;
+  letter-spacing:0;
+  padding:7px 1px;
+}
+
+.footer {
+  text-align:center;
+  margin-top:17px;
+  padding:13px;
+  color:#526174;
+  background:white;
+  border-radius:7px;
+  font-size:13px;
+}
+
+.save {
+  text-align:center;
+  color:#278050;
+  font-size:11px;
+  margin-top:10px;
+}
+
+/* Score popup */
+.modal {
+  display:none;
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,.55);
+  z-index:1000;
+  justify-content:center;
+  align-items:center;
+  padding:20px;
+}
+
+.modalContent {
+  background:white;
+  width:100%;
+  max-width:320px;
+  padding:23px;
+  border-radius:12px;
+  text-align:center;
+  box-shadow:0 5px 25px rgba(0,0,0,.2);
+}
+
+.modalContent h3 {
+  margin:0 0 10px;
+  color:#203c5b;
+}
+
+.modalContent p {
+  font-size:13px;
+  color:#526174;
+}
+
+.modalContent input {
+  width:100%;
+  text-align:center;
+  font-size:30px;
+  font-weight:bold;
+  padding:12px;
+  border:2px solid #294c70;
+  border-radius:7px;
+  margin:12px 0;
+}
+
+.modalButtons {
+  display:flex;
+  gap:8px;
+}
+
+.modalButtons button {
+  flex:1;
+  padding:12px;
+  border:0;
+  border-radius:6px;
+  font-weight:bold;
+  font-size:13px;
+}
+
+.confirmBtn {
+  background:#294c70;
+  color:white;
+}
+
+.cancelBtn {
+  background:#e4ebf3;
+  color:#294c70;
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h2>8th Grade Owego Modified Basketball</h2>
+  <div class="sub">2026–2027 Season</div>
+</header>
+
+<div class="stats">
+  <div class="stat">GAMES<strong id="total">12</strong></div>
+  <div class="stat">WINS<strong id="wins">0</strong></div>
+  <div class="stat">LOSSES<strong id="losses">0</strong></div>
+</div>
+
+<div class="sheet">
+<table>
+<thead>
+<tr>
+  <th>#</th>
+  <th>Date</th>
+  <th>Opponent</th>
+  <th>Time</th>
+  <th>Location</th>
+  <th>Score</th>
+  <th>W/L</th>
+  <th>Notes</th>
+</tr>
+</thead>
+<tbody id="body"></tbody>
+</table>
+</div>
+
+<div class="footer">
+  Playoffs will be added in the future.
+</div>
+
+<div class="save" id="saveStatus">Saved automatically</div>
+
+<!-- Score popup -->
+<div class="modal" id="scoreModal">
+  <div class="modalContent">
+    <h3 id="modalTitle">Enter Winning Team's Score</h3>
+    <p id="modalDescription">Enter a two-digit score.</p>
+
+    <input
+      id="scoreInput"
+      type="text"
+      inputmode="numeric"
+      maxlength="2"
+      placeholder="00"
+      autocomplete="off"
+    >
+
+    <div class="modalButtons">
+      <button class="cancelBtn" onclick="cancelScore()">Cancel</button>
+      <button class="confirmBtn" onclick="submitScore()">Continue</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const initial = [
+["Dec 10, 2026","VS Windsor (Black)","5:30 PM","OAMS","","",""],
+["Dec 14, 2026","@ Norwich (White)","6:30 PM","NMS","","",""],
+["Dec 17, 2026","@ Chenango Valley (Grey)","6:30 PM","CVMS","","",""],
+["Dec 21, 2026","VS Oneonta (Blue)","6:30 PM","OAMS","","",""],
+["Jan 4, 2027","VS Chenango Forks (Blue)","6:30 PM","OAMS","","",""],
+["Jan 7, 2027","@ Binghamton (West Blue)","6:30 PM","West Middle School","","",""],
+["Jan 11, 2027","@ Susquehanna Valley","5:30 PM","Unknown","","",""],
+["Jan 14, 2027","VS Norwich (White)","6:30 PM","OAMS","","",""],
+["Jan 21, 2027","VS Chenango Valley (Grey)","6:30 PM","OAMS","","",""],
+["Jan 25, 2027","@ Oneonta (Blue)","6:30 PM","Oneonta MS","","",""],
+["Jan 28, 2027","@ Chenango Forks (Blue)","6:30 PM","CF Elementary","","",""],
+["Feb 4, 2027","VS Johnson City (Maroon)","6:30 PM","OAMS","","",""]
+];
+
+let games;
+
+try {
+  games = JSON.parse(localStorage.getItem("owegoBasketball"));
+
+  if (!Array.isArray(games)) throw Error();
+
+  games = games.map(g => {
+    if (g.length >= 9) {
+      return [
+        g[0],g[1],g[2],g[3],
+        g[6],g[7],String(g[8] || "").slice(0,25)
+      ];
+    }
+
+    let updated = [...g];
+    while(updated.length < 7) updated.push("");
+    updated[6] = String(updated[6] || "").slice(0,25);
+    return updated;
+  });
+
+  // Keep the updated location for game 11.
+  if (games.length >= 11) {
+    games[10][3] = "CF Elementary";
+  }
+
+  localStorage.setItem("owegoBasketball",JSON.stringify(games));
+
+} catch {
+  games = initial.map(g => [...g]);
+}
+
+let dirty = false;
+let activeGame = null;
+let winningScore = "";
+
+function save() {
+  dirty = true;
+  document.getElementById("saveStatus").textContent = "Saving...";
+}
+
+function autoSave() {
+  if (!dirty) return;
+
+  try {
+    localStorage.setItem("owegoBasketball",JSON.stringify(games));
+    dirty = false;
+    document.getElementById("saveStatus").textContent = "Saved automatically";
+  } catch {
+    document.getElementById("saveStatus").textContent = "Unable to save";
+  }
+}
+
+setInterval(autoSave,1000);
+window.addEventListener("pagehide",autoSave);
+
+function stats() {
+  document.getElementById("total").textContent=games.length;
+  document.getElementById("wins").textContent=
+    games.filter(g=>g[5]==="W").length;
+  document.getElementById("losses").textContent=
+    games.filter(g=>g[5]==="L").length;
+}
+
+function fitNote(input) {
+  let size = 13;
+  input.style.fontSize = size + "px";
+
+  while(input.scrollWidth > input.clientWidth && size > 6) {
+    size--;
+    input.style.fontSize = size + "px";
+  }
+}
+
+/* Score entry */
+function openScore(index) {
+  activeGame = index;
+  winningScore = "";
+  showScoreStep(1);
+}
+
+function showScoreStep(step) {
+  const modal = document.getElementById("scoreModal");
+  const title = document.getElementById("modalTitle");
+  const description = document.getElementById("modalDescription");
+  const input = document.getElementById("scoreInput");
+
+  title.textContent = step === 1
+    ? "Enter Winning Team's Score"
+    : "Enter Losing Team's Score";
+
+  description.textContent = "Enter a two-digit number (00–99).";
+
+  input.value = "";
+  modal.style.display = "flex";
+  input.focus();
+
+  input.oninput = function() {
+    this.value = this.value.replace(/\D/g,"").slice(0,2);
+  };
+
+  input.onkeydown = function(e) {
+    if(e.key === "Enter") submitScore();
+  };
+}
+
+function submitScore() {
+  const input = document.getElementById("scoreInput");
+  const value = input.value;
+
+  if(!/^\d{2}$/.test(value)) {
+    alert("Please enter exactly two digits.");
+    input.focus();
+    return;
+  }
+
+  if(winningScore === "") {
+    winningScore = value;
+    showScoreStep(2);
+    return;
+  }
+
+  const losingScore = value;
+
+  games[activeGame][4] = winningScore + "-" + losingScore;
+
+  // W/L is now manual and is not changed by score entry.
+
+  document.getElementById("scoreModal").style.display = "none";
+
+  save();
+  render();
+}
+
+function cancelScore() {
+  document.getElementById("scoreModal").style.display = "none";
+  activeGame = null;
+  winningScore = "";
+}
+
+/* Spreadsheet */
+function render() {
+ const body=document.getElementById("body");
+ body.innerHTML="";
+
+ games.forEach((g,i)=>{
+   let tr=document.createElement("tr");
+
+   let num=document.createElement("td");
+   num.className="number";
+   num.textContent=i+1;
+   tr.appendChild(num);
+
+   g.forEach((value,j)=>{
+     let td=document.createElement("td");
+     let el;
+
+     if(j===4) {
+       td.className="scoreCell";
+       el=document.createElement("input");
+       el.readOnly=true;
+       el.className="scoreDisplay";
+       el.value=value;
+       el.placeholder="Enter";
+       el.title="Tap to enter score";
+       el.addEventListener("click",()=>openScore(i));
+
+     } else if(j===5) {
+       el=document.createElement("select");
+
+       ["","W","L","T"].forEach(v=>{
+         let o=document.createElement("option");
+         o.value=v;
+         o.textContent=v || "—";
+         el.appendChild(o);
+       });
+
+       el.value=value;
+       el.className=value==="W"?"win":value==="L"?"loss":"";
+
+       el.addEventListener("change",()=>{
+         games[i][j]=el.value;
+         stats();
+         save();
+       });
+
+     } else {
+       el=document.createElement("input");
+
+       if(j===6) {
+         el.maxLength=25;
+         el.placeholder="25 characters max";
+         el.className="noteInput";
+         td.className="notesCell";
+       }
+
+       el.value=value;
+
+       el.addEventListener("input",()=>{
+         if(j===6 && el.value.length>25) {
+           el.value=el.value.slice(0,25);
+         }
+
+         games[i][j]=el.value;
+
+         if(j===6) fitNote(el);
+         save();
+       });
+     }
+
+     td.appendChild(el);
+     tr.appendChild(td);
+   });
+
+   body.appendChild(tr);
+ });
+
+ stats();
+ document.querySelectorAll(".noteInput").forEach(fitNote);
+}
+
+render();
+</script>
+</body>
+</html>
